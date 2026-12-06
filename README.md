@@ -6,7 +6,7 @@
 
 **一个 AI 空间，装下所有可能。**
 
-集 Chat / Code / Work / Claw / Bot 于一体的工作台，随时开聊，随时开工。
+集 Chat / Code / Work / Claw / Bot 于一体的Ai工作台 AED，随时开聊，随时开工。
 
 [🇨🇳 简体中文](./README.md) | [🇺🇸 English](./README.en.md)
 

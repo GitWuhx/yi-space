@@ -2,6 +2,7 @@ import { existsSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import type { Attachment, AppState } from '../shared/types';
 import type { ParsedDocument } from './document-parser';
+import { folderContext } from './folder-attachment';
 
 export async function prepareAttachment(attachment: Attachment): Promise<NonNullable<Attachment['context']>> {
   const unavailable = (notice: string): NonNullable<Attachment['context']> => ({
@@ -12,7 +13,7 @@ export async function prepareAttachment(attachment: Attachment): Promise<NonNull
   });
   if (
     attachment.context?.version === 1 &&
-    (attachment.kind !== 'image' || existsSync(attachment.path)) &&
+    ((attachment.kind !== 'image' && attachment.kind !== 'folder') || existsSync(attachment.path)) &&
     (!attachment.context.textPath || existsSync(attachment.context.textPath)) &&
     (attachment.context.images ?? []).every((i) => existsSync(i.path))
   )
@@ -31,7 +32,9 @@ export async function prepareAttachment(attachment: Attachment): Promise<NonNull
       notice: '此格式仅保存文件，尚不支持自动读取正文',
       characters: 0,
     };
-  if (attachment.kind === 'text') {
+  if (attachment.kind === 'folder') {
+    result = await folderContext(attachment);
+  } else if (attachment.kind === 'text') {
     let text: string;
     try {
       text = readFileSync(attachment.path, 'utf8');

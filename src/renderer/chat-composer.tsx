@@ -271,7 +271,7 @@ export function ChatComposer({
       {draggingFiles && (
         <div className="file-drop-overlay">
           <Paperclip size={28} />
-          <strong>松开鼠标，添加文件</strong>
+          <strong>松开鼠标，添加文件或文件夹</strong>
         </div>
       )}
       {attachmentError && <small role="alert">{attachmentError}</small>}

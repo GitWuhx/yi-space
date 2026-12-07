@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FileText, X } from 'lucide-react';
+import { FileText, Folder, X } from 'lucide-react';
 import type { Attachment } from '../shared/types';
 import type { Act } from './ui';
 
@@ -10,7 +10,10 @@ export function fileSize(size: number) {
       ? `${(size / 1024).toFixed(1)} KB`
       : `${(size / 1024 / 1024).toFixed(1)} MB`;
 }
-export function FileGlyph({ name }: { name: string }) {
+export function FileGlyph({ attachment }: { attachment: Attachment }) {
+  if (attachment.kind === 'folder')
+    return <span className="file-glyph" aria-hidden="true"><Folder size={38} strokeWidth={1.2} /></span>;
+  const { name } = attachment;
   const ext = name.split('.').at(-1)?.toLowerCase() ?? '';
   const kind = ['doc', 'docx'].includes(ext)
     ? 'word'
@@ -58,7 +61,7 @@ export function DraftFileCard({
             className={`attachment-context-note ${attachment.context.status}`}
             title={attachment.context.notice}
           >
-            {attachment.context.status === 'unavailable'
+            {attachment.context.status === 'unavailable' || attachment.kind === 'folder'
               ? attachment.context.notice
               : attachment.context.status === 'partial'
                 ? '部分内容已就绪'
@@ -71,7 +74,7 @@ export function DraftFileCard({
       {image ? (
         <img className="draft-file-image" src={image} alt={attachment.name} />
       ) : (
-        <FileGlyph name={attachment.name} />
+        <FileGlyph attachment={attachment} />
       )}
       <button
         type="button"

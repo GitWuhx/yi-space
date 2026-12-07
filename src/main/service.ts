@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { join, extname, basename, resolve, isAbsolute, relative } from 'node:path';
+import { mkdir, rm } from 'node:fs/promises';
 import { z } from 'zod';
 import { Store, id, systemMessage } from './store';
 import { repairModelReadiness } from './model-readiness';
@@ -27,6 +28,7 @@ import { liveStatuses } from '../shared/types';
 import { defaultGroupName } from '../shared/conversation';
 import { clipboardFiles } from './clipboard-files';
 import { prepareAttachment, recentAttachments } from './attachment-context';
+import { copyFolder, textTypes } from './folder-attachment';
 import { LocalTools } from './local-tools';
 import { TerminalManager } from './terminal-manager';
 import { GitManager } from './git-manager';
@@ -106,33 +108,6 @@ const providerSchema = z
     customModels: z.array(z.string().trim().min(1).max(200)).max(500).optional(),
   })
   .strict();
-const textTypes = new Set([
-  '.txt',
-  '.md',
-  '.json',
-  '.csv',
-  '.tsv',
-  '.log',
-  '.yaml',
-  '.yml',
-  '.xml',
-  '.html',
-  '.css',
-  '.js',
-  '.ts',
-  '.tsx',
-  '.jsx',
-  '.py',
-  '.sql',
-  '.toml',
-  '.ini',
-  '.c',
-  '.cpp',
-  '.h',
-  '.rs',
-  '.go',
-  '.java',
-]);
 const imageTypes = new Set(['.png', '.jpg', '.jpeg', '.webp']);
 export class Service {
   readonly store: Store;
@@ -1221,6 +1196,11 @@ export class Service {
           shell.showItemInFolder(a.path);
           return true;
         }
+        if (a.kind === 'folder') {
+          const error = await shell.openPath(a.path);
+          if (error) throw new Error(error);
+          return true;
+        }
         if (
           !textTypes.has(extname(a.name).toLowerCase()) &&
           !imageTypes.has(extname(a.name).toLowerCase()) &&
@@ -1495,10 +1475,11 @@ export class Service {
       const ext = extname(name).toLowerCase();
       const data = 'data' in source ? Buffer.from(source.data, 'base64') : undefined;
       const stat = file ? statSync(file) : undefined;
-      if (stat && !stat.isFile()) throw new Error(`${name} 不是文件，请选择具体文件`);
-      const size = stat?.size ?? data!.length;
-      const image = imageTypes.has(ext);
-      const text = textTypes.has(ext);
+      const folder = stat?.isDirectory() ?? false;
+      if (stat && !folder && !stat.isFile()) throw new Error(`${name} 不是普通文件或文件夹`);
+      const size = folder ? 0 : stat?.size ?? data!.length;
+      const image = !folder && imageTypes.has(ext);
+      const text = !folder && textTypes.has(ext);
       if (size > (image ? 10 : text ? 1 : 25) * 1024 * 1024) throw new Error(`${name} 超过大小限制`);
       if (image && (file ? nativeImage.createFromPath(file) : nativeImage.createFromBuffer(data!)).isEmpty())
         throw new Error(`${name} 图片无法解码`);
@@ -1512,24 +1493,30 @@ export class Service {
         }
       }
       const aid = id();
-      const path = join(this.root, 'attachments', `${aid}${ext}`);
+      const path = join(this.root, 'attachments', folder ? aid : `${aid}${ext}`);
       const attachment: Attachment = {
         id: aid,
         name,
         size,
         path,
-        mime: image
+        mime: folder ? 'inode/directory' : image
           ? `image/${ext === '.jpg' ? 'jpeg' : ext.slice(1)}`
           : text
             ? 'text/plain'
             : 'application/octet-stream',
-        kind: image ? 'image' : text ? 'text' : 'file',
+        kind: folder ? 'folder' : image ? 'image' : text ? 'text' : 'file',
       };
       return { attachment, file, data };
     });
     const copied: string[] = [];
     try {
       for (const { attachment, file, data } of prepared) {
+        if (attachment.kind === 'folder') {
+          await mkdir(attachment.path);
+          copied.push(attachment.path);
+          Object.assign(attachment, await copyFolder(file!, attachment.path));
+          continue;
+        }
         copied.push(attachment.path);
         if (file) copyFileSync(file, attachment.path);
         else writeFileSync(attachment.path, data!);
@@ -1545,7 +1532,7 @@ export class Service {
     } catch (error) {
       for (const path of copied) {
         try {
-          rmSync(path, { force: true });
+          await rm(path, { force: true, recursive: true });
         } catch {
           /* Preserve the original failure. */
         }

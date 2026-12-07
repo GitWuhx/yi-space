@@ -146,7 +146,8 @@ export interface Attachment {
   mime: string;
   size: number;
   path: string;
-  kind: 'image' | 'text' | 'file';
+  kind: 'image' | 'text' | 'file' | 'folder';
+  skippedEntries?: number;
   context?: {
     version: 1;
     status: 'ready' | 'partial' | 'unavailable';

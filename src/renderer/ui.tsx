@@ -152,7 +152,7 @@ export function AttachmentView({ attachment, act }: { attachment: Attachment; ac
           <img src={src} alt={attachment.name} />
         </button>
       ) : (
-        <FileGlyph name={attachment.name} />
+        <FileGlyph attachment={attachment} />
       )}
       <div className="attachment-name">
         <strong>{attachment.name}</strong>
@@ -172,7 +172,7 @@ export function AttachmentView({ attachment, act }: { attachment: Attachment; ac
               ? ' · 图片输入'
               : attachment.kind === 'text'
                 ? ' · 文本文件'
-                : ' · 文件附件'}
+                : attachment.kind === 'folder' ? ' · 文件夹' : ' · 文件附件'}
         </small>
       </div>
       <IconButton title="打开附件" onClick={() => void act('attachment.open', attachment.id)}>

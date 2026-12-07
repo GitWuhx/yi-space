@@ -12,7 +12,7 @@
 
 ⚡ Codex 驱动　·　📦 开箱即用　·　💻 Windows x64
 
-[📥 下载 Windows 版](https://cnb.cool/yxai_chat/yi-space/-/releases/latest) · [GitHub 备用](https://github.com/ccnetcore/yi-space/releases/latest) · [💬 问题反馈](https://github.com/ccnetcore/yi-space/issues)
+[📥 下载 Windows 版](https://cnb.cool/yxai_chat/yi-space/-/releases/latest) · [GitHub 备用](https://github.com/ccnetcore/yi-space/releases/latest) · [💬 问题反馈](https://github.com/ccnetcore/yi-space/issues) · [微信交流群](https://cos.ccnetcore.com/aihub/wwwroot/aihub/jlq_yispace.png)
 
 </div>
 

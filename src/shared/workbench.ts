@@ -63,6 +63,8 @@ export interface TerminalProject {
   listOrder?: number;
 }
 export interface TerminalRecord {
+  /** Full remote session creation URL. Credentials are stored separately by the main process. */
+  remoteEndpoint?: string;
   projectId?: string;
   pinned?: boolean;
   mode?: WorkMode;

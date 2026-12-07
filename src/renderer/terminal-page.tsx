@@ -858,6 +858,8 @@ export function TerminalPage({ state, act, active, target }: { state: Snapshot; 
     setEpochs(old => ({ ...old, [id]: (old[id] ?? 0) + 1 }));
   }
   const [checking, setChecking] = useState(false);
+  const [remoteProject, setRemoteProject] = useState<TerminalProject>();
+  const [remoteError, setRemoteError] = useState('');
   const [newSessionId, setNewSessionId] = useState<string>();
   const [setup, setSetup] = useState<{ engine: WorkEngine; env: AcpEnvironment; proceed: () => void }>();
   async function withAcp(engine: WorkEngine, proceed: () => void | Promise<void>) {
@@ -888,7 +890,8 @@ export function TerminalPage({ state, act, active, target }: { state: Snapshot; 
     const session = state.terminals.find(t => t.id === target.id && t.mode === 'acp');
     if (session) openTab(session);
   }, [target]);
-  async function createSession(project: TerminalProject, mode: WorkMode, engine: WorkEngine, sessionId?: string) {
+  async function createSession(project: TerminalProject, mode: WorkMode, engine: WorkEngine, sessionId?: string,
+    remote?: {endpoint:string;apiKey:string}) {
     setChecking(true);
     try {
       const record = await window.yispace.call<TerminalRecord>('terminal.session.create', {
@@ -896,14 +899,17 @@ export function TerminalPage({ state, act, active, target }: { state: Snapshot; 
         engine,
         mode,
         sessionId,
+        remote,
       });
       if (!sessionId && mode === 'terminal') setNewSessionId(record.id);
       setFocusedProject(record.projectId!);
       setDocumentKey('');
       setRestore(undefined);
+      setRemoteProject(undefined);
       setError('');
     } catch (e) {
-      if (sessionId && restore) setResumeError(String(e));
+      if (remote) setRemoteError(String(e));
+      else if (sessionId && restore) setResumeError(String(e));
       else setError(String(e));
     } finally {
       setChecking(false);
@@ -912,6 +918,11 @@ export function TerminalPage({ state, act, active, target }: { state: Snapshot; 
   function choose(project: TerminalProject, choice: SessionChoice, engine: WorkEngine) {
     setPicker(undefined);
     setFocusedProject(project.id);
+    if (choice === 'remote') {
+      setRemoteError('');
+      setRemoteProject(project);
+      return;
+    }
     if (choice === 'resume') {
       setResumeId('');
       setResumeError('');
@@ -1114,7 +1125,7 @@ export function TerminalPage({ state, act, active, target }: { state: Snapshot; 
         {!activeDocument && record && (
           <footer className="session-actions">
             <div className="session-modes" role="group" aria-label="会话模式">
-              {workEngines[record.engine].switchModes ? (['terminal', 'acp'] as const).map((mode) => (
+              {record.remoteEndpoint ? <small>远程桌面端</small> : workEngines[record.engine].switchModes ? (['terminal', 'acp'] as const).map((mode) => (
                 <button
                   key={mode}
                   disabled={checking}
@@ -1217,6 +1228,25 @@ export function TerminalPage({ state, act, active, target }: { state: Snapshot; 
           choose={(mode, engine) => choose(picker, mode, engine)}
           close={() => setPicker(undefined)}
         />
+      )}
+      {remoteProject && (
+        <Modal title="连接远程桌面端" onClose={() => { if (!checking) setRemoteProject(undefined); }}>
+          <form className="workbench-form" onSubmit={e => {
+            e.preventDefault();
+            if (checking) return;
+            const data = new FormData(e.currentTarget);
+            setRemoteError('');
+            void createSession(remoteProject, 'acp', 'antigravity', undefined, {
+              endpoint: String(data.get('endpoint')).trim(), apiKey: String(data.get('apiKey')).trim(),
+            });
+          }}>
+            <label>完整请求路径<input autoFocus required type="url" name="endpoint" spellCheck={false}
+              placeholder="https://example.com/api/sessions" disabled={checking} /></label>
+            <label>API Key<input required type="password" name="apiKey" autoComplete="off" disabled={checking} /></label>
+            {remoteError && <p role="alert">{remoteError}</p>}
+            <button className="primary" disabled={checking}>{checking ? '正在连接…' : '连接并打开'}</button>
+          </form>
+        </Modal>
       )}
       {restore && (
         <Modal

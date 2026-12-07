@@ -22,6 +22,8 @@ import {
   type PromptResponse,
 } from '@agentclientprotocol/sdk';
 import { LocalTools, powershellPath, psQuote, runFile } from './local-tools';
+import { RemoteWorkAcp } from './remote-work-acp';
+import type { RemoteAcpHistory } from './remote-acp-history';
 import { npmCommand } from './npm-command';
 import { workEngines, workInstallArgs, type WorkEngine } from '../shared/work-engines';
 import type { AcpEnvironment, AcpImage, AcpSnapshot, AcpTurnResult, TerminalRecord, TerminalTurnStatus, ToolEnvironment } from '../shared/workbench';
@@ -75,9 +77,9 @@ export class WorkAcp {
   }
   private pending: { id: string; onReply?: (text: string) => void; text: string; imageNames: string[]; prompt: ContentBlock[] }[] = [];
   private sequence = 0;
-  private connection: ClientConnection;
-  private child: ChildProcessWithoutNullStreams;
-  private exited: Promise<void>;
+  private connection!: ClientConnection;
+  private child!: ChildProcessWithoutNullStreams;
+  private exited!: Promise<void>;
   private timer?: NodeJS.Timeout;
   private interrupting = false;
   private replaying = true;
@@ -90,15 +92,19 @@ export class WorkAcp {
 
   constructor(
     private record: TerminalRecord,
-    env: ToolEnvironment,
+    env: ToolEnvironment | undefined,
     environment: NodeJS.ProcessEnv,
     private changed: () => void,
+    private remote?: RemoteWorkAcp,
+    private history?: RemoteAcpHistory,
   ) {
+    this.session = record.sessionId;
+    if (remote) return;
+    if (!env) throw new Error('本地 ACP 环境未就绪');
     const tool = workEngines[record.engine];
     const adapter = env[tool.adapterPath];
     if (!adapter) throw new Error('请先安装 ' + tool.name + ' ACP');
     const cmd = launcher(adapter, env, record.engine);
-    this.session = record.sessionId;
     this.profile = environment.USERPROFILE;
     this.child = spawn(cmd.file, [...cmd.args, ...tool.adapterArgs], {
       windowsHide: true,
@@ -142,7 +148,21 @@ export class WorkAcp {
   get sessionId() {
     return this.session;
   }
+  get endpoint() {
+    return this.record.remoteEndpoint;
+  }
   async open() {
+    if (this.remote) {
+      this.state.entries = this.history!.entries();
+      const info = await this.remote.open();
+      this.session ??= randomUUID();
+      this.supportsImages = info.images;
+      this.setRemoteModel(info);
+      this.replaying = false;
+      this.state.connected = true;
+      this.notify();
+      return this.session;
+    }
     const options = { cancellationSignal: AbortSignal.timeout(45000), stopWaitingOnCancel: true };
     const agent = this.connection.agent;
     const init = await agent.request(
@@ -215,10 +235,21 @@ export class WorkAcp {
       );
     });
   }
+  private setRemoteModel(info: {currentModelId?:string|null; models:{id:string;name?:string}[]}) {
+    this.state.options = info.models.length ? [{id:'model', kind:'model',value:info.currentModelId ?? '',
+      choices:info.models.map(m=>({value:m.id,name:m.name ?? m.id}))}] : [];
+  }
   async tryConfigure(configId: string, value: string) {
     if (!this.session || !this.state.connected || this.state.working || this.closing)
       throw new Error('当前无法更改此会话选项');
     try {
+      if (this.remote) {
+        if (configId !== 'model') return false;
+        const info = await this.remote.configure(value);
+        this.setRemoteModel(info);
+        this.notify();
+        return info.currentModelId === value;
+      }
       const result = await this.connection.agent.request('session/set_config_option', {
         sessionId: this.session,
         configId,
@@ -281,7 +312,7 @@ export class WorkAcp {
         const id = update.messageId && kind + ':' + update.messageId;
         let entry = entries.at(-1);
         if (!entry || entry.kind !== kind || (id && entry.id !== id)) {
-          entry = { id: id || String(++this.sequence), kind, text: '' };
+          entry = { id: id || (this.remote ? randomUUID() : String(++this.sequence)), kind, text: '' };
           entries.push(entry);
           if (kind === 'user') this.state.lastTurnStatus = undefined;
         }
@@ -295,6 +326,7 @@ export class WorkAcp {
           if (link) (entry.images ??= []).push(this.rememberImage(link[2] ?? link[3], link[1]?.replace(/^@/, '') || '图片'));
           else entry.text += content.text;
         }
+        this.history?.save(entry);
         break;
       }
       case 'tool_call':
@@ -369,6 +401,7 @@ export class WorkAcp {
             }
           }
         }
+        this.history?.save(entry);
         break;
       }
       case 'plan':
@@ -385,11 +418,12 @@ export class WorkAcp {
   }
   private rememberImage(src: string, name = '图片'): AcpImage {
     const id = randomUUID();
-    this.images.set(id, src);
+    if (this.history) this.history.saveImage(id,src);
+    else this.images.set(id, src);
     return { id, name };
   }
   image(id: string) {
-    return this.images.get(id);
+    return this.history?.image(id) ?? this.images.get(id);
   }
   async send(text: string, attachments: Attachment[] = [], onReply?: (text: string) => void) {
     const prompt: ContentBlock[] = text ? [{ type: 'text', text }] : [];
@@ -481,7 +515,7 @@ export class WorkAcp {
     this.interrupting = false;
     this.state.error = undefined;
     const entry: AcpSnapshot['entries'][number] = {
-      id: String(++this.sequence),
+      id: this.remote ? randomUUID() : String(++this.sequence),
       kind: 'user',
       text: next.text,
       images: next.prompt.filter((block) => block.type === 'image').map((block, index) =>
@@ -489,9 +523,11 @@ export class WorkAcp {
       ),
     };
     this.state.entries.push(entry);
+    this.history?.save(entry,next.prompt.map(block => block.type === 'text' ? block.text : block.type === 'resource_link' ? block.name : '').filter(Boolean).join('\n'));
     const replyStart = this.state.entries.length;
-    this.turn = this.connection.agent
-      .request<PromptResponse>('session/prompt', { sessionId: this.session, prompt: next.prompt })
+    const response = this.remote ? this.remote.prompt(next.prompt, update => this.update(update), () => this.history!.context(entry.id))
+      : this.connection.agent.request<PromptResponse>('session/prompt', { sessionId: this.session, prompt: next.prompt });
+    this.turn = response
       .then(
         result => acpPromptResult(result, entry.turnResult),
         (error): AcpTurnResult => this.closing ? { status: 'cancelled' }
@@ -499,6 +535,7 @@ export class WorkAcp {
       )
       .then(result => {
         entry.turnResult = result;
+        this.history?.save(entry);
         this.state.lastTurnStatus = result.status;
         this.state.turnDurationMs = Math.max(0, Date.now() - startedAt);
         if (result.status === 'failed') this.state.sendingNowId = undefined;
@@ -526,6 +563,7 @@ export class WorkAcp {
   }
   private async interruptTurn() {
     this.interrupting = true;
+    if (this.remote) return this.remote.cancel();
     if (this.session && this.state.connected && this.state.working)
       await this.connection.agent.notify('session/cancel', { sessionId: this.session });
   }
@@ -533,6 +571,15 @@ export class WorkAcp {
     return (this.closing ??= this.shutdown());
   }
   private async shutdown() {
+    if (this.remote) {
+      try { await this.cancel(); } catch { /* The server may already be offline. */ }
+      await this.turn;
+      await this.remote.close();
+      this.history?.close();
+      this.state.connected = false;
+      clearTimeout(this.timer);
+      return;
+    }
     try {
       await this.cancel();
       if (this.turn) await Promise.race([this.turn, new Promise((resolve) => setTimeout(resolve, 2500))]);

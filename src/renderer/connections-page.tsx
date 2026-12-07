@@ -306,7 +306,7 @@ export function ConnectionsPage({
                     {terminal && (
                       <button className="connection-conversation" disabled={!ready} onClick={() => onOpenDesktop(terminal.id)}>
                         <EngineMark engine={terminal.engine} size={28} />
-                        <span><strong>{terminal.name}</strong><small>{state.terminalProjects.find(p => p.id === terminal.projectId)?.name} · 桌面端 ACP</small></span>
+                        <span><strong>{terminal.name}</strong><small>{state.terminalProjects.find(p => p.id === terminal.projectId)?.name} · {terminal.remoteEndpoint ? '远程ACP' : '桌面端 ACP'}</small></span>
                         <ArrowUpRight size={17} />
                       </button>
                     )}
@@ -330,7 +330,7 @@ export function ConnectionsPage({
                             </option>
                           ))}</optgroup>
                         {projects.map(({ project, sessions }) => <optgroup key={project.id} label={'桌面端 · ' + project.name}>
-                          {sessions.map(t => <option key={t.id} value={'acp:' + t.id}>{t.name} · ACP</option>)}
+                          {sessions.map(t => <option key={t.id} value={'acp:' + t.id}>{t.name} · {t.remoteEndpoint ? '远程ACP' : 'ACP'}</option>)}
                         </optgroup>)}
                       </select>
                     </label>
@@ -769,7 +769,7 @@ function AddConnection({
                   return <button key={t.id} type="button" aria-pressed={selected} className={selected ? 'selected' : ''}
                     onClick={() => { setTargetKind('acp'); setConversationId(t.id); }}>
                     <EngineMark engine={t.engine} size={20} />
-                    <span><strong>{t.name}</strong><small>{workEngines[t.engine].name} · ACP</small></span>
+                    <span><strong>{t.name}</strong><small>{workEngines[t.engine].name} · {t.remoteEndpoint ? '远程ACP' : 'ACP'}</small></span>
                     {selected && <Check size={17} />}
                   </button>;
                 })}

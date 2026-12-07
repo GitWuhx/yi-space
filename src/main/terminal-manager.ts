@@ -1,10 +1,13 @@
 import { WorkAcp, installWorkTool, inspectAcp } from './work-acp';
+import { RemoteWorkAcp, remoteEndpoint } from './remote-work-acp';
+import { RemoteAcpHistory } from './remote-acp-history';
+import { safeStorage } from 'electron';
 import { engineIds, workEngines, type WorkEngine } from '../shared/work-engines';
 import { workRuntimes } from './work-engine-runtime';
 import type { WorkMode } from '../shared/workbench';
 import { EventEmitter } from 'node:events';
 import { mkdirSync, readdirSync, existsSync, realpathSync } from 'node:fs';
-import { readdir, rm, rmdir } from 'node:fs/promises';
+import { readFile, writeFile, readdir, rm, rmdir } from 'node:fs/promises';
 import { previewWorkspaceFile, saveWorkspaceFile } from './workspace-file';
 import { dirname, join, relative, isAbsolute, resolve, sep } from 'node:path';
 import { type TerminalActivity, sessionUuid as UUID } from './terminal-session';
@@ -65,6 +68,7 @@ export class TerminalManager extends EventEmitter {
   constructor(
     private store: Store,
     private tools: LocalTools,
+    private runtimeExecutable = '',
   ) {
     super();
     this.config = new TerminalConfig(() => this.tools.env());
@@ -138,16 +142,16 @@ export class TerminalManager extends EventEmitter {
       }
     });
   }
-  private assertSessionOwner(id: string, sessionId?: string) {
+  private assertSessionOwner(id: string, sessionId?: string, endpoint = this.store.state.terminals.find(t => t.id === id)?.remoteEndpoint) {
     if (!sessionId) return;
     const uuid = sessionId.toLowerCase();
     // Use the first saved owner for legacy records already sharing a thread.
-    const owner = this.store.state.terminals.find(t => t.sessionId?.toLowerCase() === uuid);
+    const owner = this.store.state.terminals.find(t => t.remoteEndpoint === endpoint && t.sessionId?.toLowerCase() === uuid);
     if (owner && owner.id !== id) throw new Error('此会话已在项目列表中，请打开「' + owner.name + '」。');
     const opening = this.openingSessions.get(uuid);
-    if (opening && opening !== id) throw new Error('此会话正在其他会话记录中打开。');
+    if (!endpoint && opening && opening !== id) throw new Error('此会话正在其他会话记录中打开。');
     for (const [key, session] of this.acp)
-      if (key !== id && session.sessionId?.toLowerCase() === uuid) throw new Error('此会话已在其他会话记录中打开。');
+      if (key !== id && session.endpoint === endpoint && session.sessionId?.toLowerCase() === uuid) throw new Error('此会话已在其他会话记录中打开。');
   }
   private captureSession(record: TerminalRecord, current: Live) {
     if (this.closed || this.live.get(record.id) !== current || current.error) return;
@@ -388,11 +392,17 @@ export class TerminalManager extends EventEmitter {
     const previous = this.acp.get(record.id);
     if (previous?.state.connected) return { sessionId: previous.sessionId!, state: previous.state };
     if (previous) await previous.close();
-    const env = await this.tools.inspect();
+    const env = record.remoteEndpoint ? undefined : await this.tools.inspect();
     const dbDir = join(this.store.root, 'terminal-state', record.id);
     mkdirSync(dbDir, { recursive: true });
     if (this.closed) throw new Error('应用正在退出');
-    const environment = workRuntimes[record.engine].acpEnvironment(record, this.tools.env(), dbDir);
+    const environment = record.remoteEndpoint ? {} : workRuntimes[record.engine].acpEnvironment(record, this.tools.env(), dbDir);
+    let remote: RemoteWorkAcp | undefined;
+    if (record.remoteEndpoint) {
+      const credentials = JSON.parse(safeStorage.decryptString(await readFile(join(dbDir, 'remote-key.bin'))));
+      if (credentials.endpoint !== record.remoteEndpoint) throw new Error('会话地址与保存的密钥不匹配');
+      remote = new RemoteWorkAcp(credentials.endpoint, credentials.apiKey, record.workspace, this.runtimeExecutable);
+    }
     let previousTurn = 'idle';
     let connected = false;
     const session = new WorkAcp(record, env, environment, () => {
@@ -404,12 +414,12 @@ export class TerminalManager extends EventEmitter {
       }
       this.emit('work-update', record.id);
       this.finishPendingSwitch(record.id);
-    });
+    }, remote, remote ? new RemoteAcpHistory(join(dbDir,'history.sqlite')) : undefined);
     this.acp.set(record.id, session);
     try {
       const sessionId = await session.open();
       if (!UUID.test(sessionId) || this.closed) throw new Error('无法获取有效的会话 ID');
-      this.assertSessionOwner(record.id, sessionId);
+      this.assertSessionOwner(record.id, sessionId, record.remoteEndpoint);
       // A resumed adapter may report its previous selection before applying launch preferences.
       for (const kind of ['model', 'effort'] as const) {
         const desired = kind === 'model' ? record.acpModel : record.acpReasoningEffort;
@@ -466,12 +476,12 @@ export class TerminalManager extends EventEmitter {
     // Codex writes its SQLite indexes here. Leave unrelated files and subdirectories intact.
     for (const entry of await readdir(dir, { withFileTypes: true })) {
       if (entry.isFile() && (/\.sqlite(?:-wal|-shm|-journal)?$/i.test(entry.name) ||
-        entry.name === 'agy-terminal.log' || /^claude-(?:hooks|signal-[\da-f-]{36})\.json$/i.test(entry.name)))
+        entry.name === 'agy-terminal.log' || entry.name === 'remote-key.bin' || entry.name === 'history.sqlite-journal' || /^claude-(?:hooks|signal-[\da-f-]{36})\.json$/i.test(entry.name)))
         await rm(join(dir, entry.name), { force: true });
     }
     if (!(await readdir(dir)).length) await rmdir(dir);
   }
-  private async saveRecord(raw: unknown, openProjectId?: string) {
+  private async saveRecord(raw: unknown, openProjectId?: string, remote?: {endpoint:string; apiKey:string}) {
     const p = z
       .object({
         id: ID.optional(),
@@ -519,11 +529,18 @@ export class TerminalManager extends EventEmitter {
     let sessionId = (p.sessionId ?? old?.sessionId)?.toLowerCase();
     this.assertSessionOwner(key, sessionId);
     try {
+      if (remote) {
+        if (p.engine !== 'antigravity' || mode !== 'acp' || old) throw new Error('远程桌面端仅支持新建 Antigravity ACP 会话');
+        if (!safeStorage.isEncryptionAvailable()) throw new Error('系统凭据存储不可用');
+        const dir = join(this.store.root, 'terminal-state', key);
+        mkdirSync(dir, { recursive:true });
+        await writeFile(join(dir, 'remote-key.bin'), safeStorage.encryptString(JSON.stringify(remote)), {flag:'wx',mode:0o600});
+      }
       // A fresh project tab opens its adapter from the workspace after the tab is visible.
-      if (mode === 'acp' && !old && (!openProjectId || sessionId)) {
+      if (mode === 'acp' && !old && (!openProjectId || sessionId || remote)) {
         if (sessionId) this.openingSessions.set(sessionId, key);
-        await this.requireAcp(p.engine);
-        const pending = { ...p, sessionId, id: key, mode, workspace, createdAt: Date.now(), updatedAt: Date.now() };
+        if (!remote) await this.requireAcp(p.engine);
+        const pending = { ...p, remoteEndpoint:remote?.endpoint, sessionId, id: key, mode, workspace, createdAt: Date.now(), updatedAt: Date.now() };
         const opened = await this.connectAcp(pending);
         if (p.engine === 'antigravity') sessionId = opened.sessionId;
       }
@@ -541,6 +558,7 @@ export class TerminalManager extends EventEmitter {
         const record: TerminalRecord = {
           ...old,
           ...p,
+          ...(remote ? {remoteEndpoint:remote.endpoint} : {}),
           id: key, mode, name, projectId: project.id,
           listOrder: old?.listOrder ?? Math.max(-1, ...siblings.map(t => t.listOrder ?? -1)) + 1,
           workspace,
@@ -582,15 +600,29 @@ export class TerminalManager extends EventEmitter {
       case 'terminal.acp.open': {
         const record = this.record(raw);
         if (record.mode !== 'acp') throw new Error('会话已切换到终端');
-        if (!this.acp.get(record.id)?.state.connected) await this.requireAcp(record.engine);
+        if (!record.remoteEndpoint && !this.acp.get(record.id)?.state.connected) await this.requireAcp(record.engine);
         const { state } = await this.connectAcp(record);
         this.emit('changed');
         return state;
       }
-      case 'terminal.acp.state': return this.acp.get(this.record(raw).id)?.state;
+      case 'terminal.acp.state': {
+        const record = this.record(raw);
+        const session = this.acp.get(record.id);
+        if (session?.state.connected || !record.remoteEndpoint) return session?.state;
+        const path = join(this.store.root,'terminal-state',record.id,'history.sqlite');
+        if (!existsSync(path)) return session?.state;
+        const history = new RemoteAcpHistory(path);
+        try { return history.snapshot(); } finally { history.close(); }
+      }
       case 'terminal.acp.image': {
         const { id, imageId } = z.object({ id: ID, imageId: ID }).parse(raw);
-        return this.acp.get(this.record(id).id)?.image(imageId);
+        const record = this.record(id);
+        const session = this.acp.get(record.id);
+        if (session?.state.connected || !record.remoteEndpoint) return session?.image(imageId);
+        const path = join(this.store.root,'terminal-state',record.id,'history.sqlite');
+        if (!existsSync(path)) return;
+        const history = new RemoteAcpHistory(path);
+        try { return history.image(imageId); } finally { history.close(); }
       }
       case 'terminal.acp.send': {
         const { id, text, attachments } = z.object({ id: ID, text: z.string().trim().max(128000), attachments: z.array(ID).max(10).default([]) }).parse(raw);
@@ -705,6 +737,7 @@ export class TerminalManager extends EventEmitter {
       case 'terminal.switch': {
         const p = z.object({ id: ID, mode: z.enum(['acp','terminal']) }).strict().parse(raw);
         let record = this.record(p.id);
+        if (record.remoteEndpoint) throw new Error('远程 ACP 会话仅支持远程桌面端');
         if (!workEngines[record.engine].switchModes) throw new Error('此工具的终端和桌面端需要分别新建会话');
         this.processErrors.delete(p.id);
         this.pendingModes.delete(p.id);
@@ -792,7 +825,7 @@ export class TerminalManager extends EventEmitter {
         const record = this.record(raw);
         if (this.starting.has(record.id)) throw new Error('终端正在启动，请稍后重试');
         if (record.mode === 'acp') {
-          await this.requireAcp(record.engine);
+          if (!record.remoteEndpoint) await this.requireAcp(record.engine);
           await this.closeAcp(record.id);
           return (await this.connectAcp(record)).state;
         }
@@ -875,10 +908,11 @@ export class TerminalManager extends EventEmitter {
         return true;
       }
       case 'terminal.session.create': {
-        const p = z.object({ projectId: ID, engine: z.enum(engineIds).default('codex'), mode: z.enum(['terminal','acp']), sessionId: z.string().trim().regex(UUID, '会话 ID 格式无效，请填写会话的 UUID').optional() }).parse(raw);
+        const p = z.object({ projectId: ID, engine: z.enum(engineIds).default('codex'), mode: z.enum(['terminal','acp']), sessionId: z.string().trim().regex(UUID, '会话 ID 格式无效，请填写会话的 UUID').optional(),
+          remote:z.object({endpoint:z.string().trim().max(4000).transform(remoteEndpoint),apiKey:z.string().trim().min(1).max(4000)}).optional() }).parse(raw);
         const project = this.store.state.terminalProjects.find(project => project.id === p.projectId);
         if (!project) throw new Error('项目不存在');
-        return this.saveRecord({ name: workEngines[p.engine].name, engine: p.engine, mode: p.mode, sessionId: p.sessionId, workspace: project.workspace }, project.id);
+        return this.saveRecord({ name: workEngines[p.engine].name, engine: p.engine, mode: p.mode, sessionId: p.sessionId, workspace: project.workspace }, project.id, p.remote);
       }
       case 'terminal.reorder': {
         const { id, targetId } = z.object({ id: ID, targetId: ID }).strict().parse(raw);

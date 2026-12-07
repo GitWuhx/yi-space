@@ -123,7 +123,7 @@ export function WorkspaceTabs({
             <button role="tab" aria-selected={t.key === selected} title={t.title} onClick={() => open(t)}>
               <TabIcon tab={t} />
               <span className="tab-label">{t.label}</span>
-              {t.record?.mode === 'acp' && <AcpTag />}
+              {t.record?.mode === 'acp' && <AcpTag remote={!!t.record.remoteEndpoint} />}
             </button>
             <button
               aria-label={(t.document && t.document.source !== 'file' ? '关闭对比 ' : '关闭标签 ') + t.label}
@@ -167,7 +167,7 @@ export function WorkspaceTabs({
                 >
                   <TabIcon tab={t} />
                   <span>{t.label}</span>
-                  {t.record?.mode === 'acp' && <AcpTag />}
+                  {t.record?.mode === 'acp' && <AcpTag remote={!!t.record.remoteEndpoint} />}
                 </button>
               ))}
             </div>

@@ -136,6 +136,8 @@
   width: max-content;
   min-width: min(15rem, calc(100vw - 8px));
   max-width: calc(100vw - 8px);
+  max-height: calc(100vh - 8px);
+  overflow-y: auto;
 }
 .project-session-menu button {
   white-space: nowrap;
@@ -323,6 +325,7 @@
 .acp-tag,
 .project-session small.acp-tag,
 .session-history small.acp-tag {
+  white-space: nowrap;
   flex: none;
   margin-inline-start: auto;
   display: inline-block;

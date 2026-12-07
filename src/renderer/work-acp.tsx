@@ -428,7 +428,7 @@ export function AcpWorkspace({
       } catch (e) {
         if (!alive) return;
         report(String(e));
-        if (open) {
+        if (open && !record.remoteEndpoint) {
           const env = await window.yispace.call<AcpEnvironment>('terminal.acp.check', record.engine).catch(() => undefined);
           if (alive && env && (!env.cli || !env.adapter)) setSetup(env);
         }
@@ -440,7 +440,8 @@ export function AcpWorkspace({
     const off = window.yispace.onWorkUpdate((id) => {
       if (id === record.id) void read();
     });
-    void read(true);
+    if (record.remoteEndpoint) void read().then(() => { if (alive) void read(true); });
+    else void read(true);
     return () => {
       alive = false;
       off();
@@ -466,7 +467,7 @@ export function AcpWorkspace({
   return (
     <section className="acp-workspace" aria-label={workEngines[record.engine].name + ' ACP 工作区'}>
       <div className="acp-transcript-wrap">
-        {opening && !view?.connected && <ModeTransition to="acp" phase="connect" tool={workEngines[record.engine].name} />}
+        {opening && !view?.connected && !view?.entries.length && <ModeTransition to="acp" phase="connect" tool={workEngines[record.engine].name} />}
         <div
           className="acp-transcript"
           ref={scroll}
@@ -479,11 +480,11 @@ export function AcpWorkspace({
           }}
         >
           <div className="acp-column" ref={column}>
-          {(view?.connected ? !view.entries.length : !opening) && (
+          {!view?.entries.length && (view?.connected || !opening) && (
             <div className="acp-welcome">
               <div className="mode-card-heading">
                 <EngineMark engine={record.engine} size={28} />
-                <AcpTag />
+                <AcpTag remote={!!record.remoteEndpoint} />
               </div>
               <h2>{view?.connected ? '在这个工作区开始编程' : 'ACP 未连接'}</h2>
               <p>{record.workspace}</p>

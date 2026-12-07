@@ -134,7 +134,7 @@ export class Service {
     this.store = new Store(root);
     seedPresetAgents(this.store);
     this.tools = new LocalTools();
-    this.terminals = new TerminalManager(this.store, this.tools);
+    this.terminals = new TerminalManager(this.store, this.tools, executable);
     this.git = new GitManager(this.store, this.tools);
     this.vault = new Vault(root);
     if (this.store.state.settings.signedOut) this.vault.clear();

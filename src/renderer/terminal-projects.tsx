@@ -27,8 +27,8 @@ import { IconButton, Modal, type Act } from './ui';
 import { engineIds, workEngines, type WorkEngine } from '../shared/work-engines';
 import { AcpTag, EngineMark } from './codex-mark';
 
-export type SessionChoice = WorkMode | 'resume';
-const choiceLabels = { terminal: '终端', acp: '桌面端', resume: '从终端恢复' } as const;
+export type SessionChoice = WorkMode | 'resume' | 'remote';
+const choiceLabels = { terminal: '终端', acp: '桌面端', remote: '远程桌面端', resume: '从终端恢复' } as const;
 
 function engineChoiceLabel(engine: WorkEngine) {
   return engine === 'codex' ? 'Codex Cli' : workEngines[engine].name;
@@ -310,7 +310,7 @@ export function ProjectList({
                       <EngineMark engine={t.engine} />
                       <strong>{t.name}</strong>
                       {t.pinned && <Pin size={11} aria-label="已置顶" />}
-                      {t.mode === 'acp' && <AcpTag />}
+                      {t.mode === 'acp' && <AcpTag remote={!!t.remoteEndpoint} />}
                       <SessionProgress process={processes.get(t.id)} />
                     </button>
                   ))}
@@ -339,20 +339,20 @@ export function ProjectList({
               <button role="menuitem" className="danger" onClick={() => { setMenu(undefined); deleteProject(menu.project); }}>
                 <Trash2 size={15} />删除项目
               </button>
-            </> : (['terminal', 'acp', 'resume'] as const).map((choice) => (
+            </> : (['terminal', 'acp', 'remote', 'resume'] as const).map((choice) => (
               <div
                 key={choice}
                 role="group"
                 aria-label={choiceLabels[choice]}
               >
                 <small>{choiceLabels[choice]}</small>
-                {engineIds.map(engine => (
+                {(choice === 'remote' ? ['antigravity'] as const : engineIds).map(engine => (
                   <button key={engine} role="menuitem" onClick={() => {
                     setMenu(undefined);
                     choose(menu.project, choice, engine);
                   }}>
                     <EngineMark engine={engine} />
-                    {engineChoiceLabel(engine)} {choice === 'acp' && <AcpTag />}
+                    {engineChoiceLabel(engine)} {(choice === 'acp' || choice === 'remote') && <AcpTag remote={choice === 'remote'} />}
                   </button>
                 ))}
               </div>
@@ -444,7 +444,7 @@ export function ModePicker({
   close,
 }: {
   project: TerminalProject;
-  choose: (mode: WorkMode, engine: WorkEngine) => void;
+  choose: (mode: WorkMode | 'remote', engine: WorkEngine) => void;
   close: () => void;
 }) {
   return (
@@ -460,6 +460,10 @@ export function ModePicker({
             <small>{engineChoiceLabel(engine)}</small>
           </button>
         )))}
+        <button onClick={() => choose('remote', 'antigravity')}>
+          <span className="mode-card-heading"><EngineMark engine="antigravity" size={28} /><AcpTag remote /></span>
+          <strong>远程桌面端</strong><small>Antigravity CLI</small>
+        </button>
       </div>
     </Modal>
   );

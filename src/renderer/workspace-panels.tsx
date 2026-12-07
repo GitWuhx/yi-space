@@ -288,7 +288,7 @@ export function WorkspaceSessions({
           <span>
             <strong>{t.name}</strong>
           </span>
-          {t.mode === 'acp' && <AcpTag />}
+          {t.mode === 'acp' && <AcpTag remote={!!t.remoteEndpoint} />}
         </button>
       ))}
       {record.engine === 'codex' && <>

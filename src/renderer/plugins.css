@@ -1,0 +1,210 @@
+.plugins-page {
+  container-type: inline-size;
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 28px clamp(18px, 4vw, 52px);
+}
+.plugins-page > header,
+.plugin-title,
+.plugin-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.plugins-page > header {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.plugins-page h1,
+.plugin-title h2 {
+  margin: 0;
+}
+.plugin-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.plugin-card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+.plugin-title h2 {
+  font-size: 1rem;
+}
+.plugin-title small,
+.plugin-card p {
+  color: var(--muted);
+}
+.plugin-title > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.plugin-autostart,
+.plugin-state,
+.plugin-switch,
+.plugin-state > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plugin-autostart {
+  margin: 0 0 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.plugin-autostart input {
+  margin: 0;
+  width: auto;
+}
+.plugin-state {
+  justify-content: space-between;
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.plugin-state .connected {
+  color: var(--accent);
+}
+.plugin-state .plugin-switch {
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.plugin-switch-track {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 18px;
+  border: 1px solid var(--muted);
+  border-radius: 999px;
+  background: var(--input);
+}
+.plugin-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: transform 0.15s;
+}
+.plugin-switch[aria-checked='true'] .plugin-switch-track {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.plugin-switch[aria-checked='true'] .plugin-switch-track::after {
+  transform: translateX(14px);
+  background: var(--on-accent);
+}
+.plugin-logo {
+  flex-shrink: 0;
+  object-fit: contain;
+}
+.plugin-actions small {
+  color: var(--muted);
+  margin-right: auto;
+}
+.plugin-card .plugin-error,
+.plugin-wizard .plugin-error {
+  color: var(--danger, #b14842);
+  overflow-wrap: anywhere;
+}
+.plugin-wizard ol {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  list-style: none;
+  gap: 8px;
+}
+.plugin-wizard li {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 8px;
+}
+.plugin-wizard li[aria-current] {
+  color: var(--accent);
+  border-color: currentColor;
+  font-weight: 600;
+}
+.plugin-wizard details label {
+  margin-top: 10px;
+}
+.plugin-wizard-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+.plugin-wizard-actions > .primary {
+  margin-inline-start: auto;
+}
+.composer-tools .chat-plugin-toggle {
+  min-height: 0;
+  height: 22px;
+  padding: 0 3px;
+  gap: 4px;
+  font-size: 12px;
+  background: transparent;
+  color: var(--muted);
+  border: 0;
+}
+.chat-plugin-menu .plugin-name {
+  flex: 1;
+  min-width: 0;
+}
+.chat-plugin-menu .plugin-switch-track {
+  order: 1;
+}
+@container (max-width: 710px) {
+  .plugin-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 440px) {
+  .plugin-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.plugin-actions {
+  gap: 8px;
+  margin-top: 16px;
+}
+.plugin-account-form {
+  display: grid;
+  gap: 12px;
+}
+.plugin-account-form > button {
+  justify-self: start;
+}
+.plugin-account-form fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(60px, 0.8fr) minmax(90px, 1fr);
+  gap: 10px;
+  margin: 8px 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.plugin-account-form label {
+  display: grid;
+  gap: 4px;
+}
+.plugin-account-form input,
+.plugin-account-form select {
+  width: 100%;
+  min-width: 0;
+}

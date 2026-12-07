@@ -1,0 +1,115 @@
+.terminal-tree .terminal-file-tabs {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+.terminal-tree .terminal-file-tabs button {
+  padding: 3px 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.7rem;
+  border-radius: 0;
+  white-space: nowrap;
+}
+.terminal-tree .terminal-file-tabs button[aria-selected='true'] {
+  color: var(--text);
+  border-bottom-color: var(--text);
+}
+.terminal-config-list {
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.terminal-config-list > button {
+  width: 100%;
+  background: transparent;
+  text-align: left;
+  padding: 10px 8px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.terminal-config-list > button:hover {
+  background: var(--hover);
+}
+.terminal-config-list svg {
+  flex: none;
+  color: var(--muted);
+}
+.terminal-config-list > button > span {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  flex-basis: 76px;
+}
+.terminal-config-list strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font:
+    0.76rem 'Cascadia Mono',
+    Consolas,
+    monospace;
+}
+.terminal-config-list small {
+  font-size: 0.65rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.terminal-config-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px;
+  height: min(66vh, 640px);
+  min-height: 240px;
+  overflow: auto;
+}
+.terminal-config-editor-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.terminal-config-editor-info code {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.terminal-config-editor-info > span {
+  flex: none;
+}
+.terminal-config-editor > textarea {
+  flex: 1;
+  min-height: 160px;
+  resize: none;
+  font:
+    13px/1.65 'Cascadia Mono',
+    Consolas,
+    monospace;
+  tab-size: 2;
+  white-space: pre;
+}
+.terminal-config-editor > .workbench-error {
+  margin: 0;
+}
+.terminal-config-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+.terminal-config-actions > span {
+  flex: 1;
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.terminal-config-actions button {
+  flex: none;
+  font-size: 0.78rem;
+}

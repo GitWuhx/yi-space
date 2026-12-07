@@ -1,0 +1,119 @@
+.yx-usage {
+  padding-top: 5px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.yx-usage-item {
+  position: relative;
+}
+@media (max-height: 700px) {
+  .rail:has(.yx-usage) { padding-block: 8px; }
+  .rail:has(.yx-usage) nav {
+    margin-top: 8px;
+    gap: 3px;
+  }
+  .rail:has(.yx-usage) .rail-bottom {
+    gap: 6px;
+  }
+}
+.yx-usage button {
+  background: transparent;
+  color: inherit;
+}
+.yx-usage button:hover,
+.yx-usage button:focus-visible,
+.yx-usage button[aria-expanded='true'] {
+  background: var(--hover);
+}
+.yx-usage-trigger {
+  width: 56px;
+  min-height: 48px;
+  padding: 3px 0;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 11px;
+  line-height: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.yx-usage-ring {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+.yx-usage-ring::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(currentColor var(--quota), var(--line) 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), black calc(100% - 1.5px));
+}
+.yx-usage-popover {
+  position: absolute;
+  left: calc(100% + 8px);
+  bottom: 0;
+  width: 232px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+  line-height: 18px;
+}
+.yx-usage-popover header,
+.yx-usage-row,
+.yx-usage-detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.yx-usage-popover header {
+  padding-block: 2px 5px;
+  border-bottom: 1px solid var(--line);
+}
+.yx-usage-popover header button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+.yx-usage-popover p {
+  margin: 8px 10px;
+}
+.yx-usage-tier {
+  display: inline-block;
+  border-radius: 12px;
+  padding: 0 7px;
+  font-size: 11px;
+  border: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.yx-usage-tier[data-tier='Lite'] {
+  color: var(--success);
+}
+.yx-usage-tier[data-tier='Pro'] {
+  color: #498fed;
+}
+.yx-usage-tier[data-tier='Max'] {
+  color: var(--danger);
+}
+.yx-usage-tier[data-tier='Ultra'] {
+  color: var(--warning);
+}
+.yx-usage-row strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+.yx-usage-row strong.exhausted {
+  color: var(--danger);
+}
+.yx-usage .yx-usage-detail {
+  width: 100%;
+  border-top: 1px solid var(--line);
+  color: var(--text);
+}

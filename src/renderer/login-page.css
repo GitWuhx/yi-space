@@ -1,0 +1,93 @@
+.login-entry {
+  width: 460px;
+  max-width: 100%;
+  margin: auto;
+  flex: none;
+  padding: 12px 0;
+}
+.onboarding .login-entry .login-brand {
+  margin-bottom: 32px;
+}
+.login-entry .login-brand p {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.account-login {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 320px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+.login-alternatives {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  line-height: 20px;
+}
+.login-entry .login-alternatives > .text-button {
+  flex: 0 0 auto;
+  margin: 0;
+  min-height: 28px;
+  line-height: 20px;
+}
+.login-entry .login-alternatives .text-button,
+.login-entry .login-back,
+.login-entry .login-waiting .text-button {
+  padding: 4px 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.login-entry .text-button:hover {
+  color: var(--text);
+}
+.login-key-entry .login-back {
+  margin-bottom: 16px;
+}
+.account-login-button {
+  width: 100%;
+  min-height: 44px;
+}
+.login-waiting {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.account-login > small,
+.login-message {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.72rem;
+  line-height: 1.7;
+}
+.login-spinner {
+  animation: login-spin 1s linear infinite;
+  flex: none;
+}
+@keyframes login-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-height: 700px) {
+  .onboarding .login-entry .login-brand {
+    margin-bottom: 24px;
+  }
+  .login-key-entry .login-back {
+    margin-bottom: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-spinner {
+    animation: none;
+  }
+}

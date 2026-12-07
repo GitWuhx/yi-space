@@ -1,0 +1,534 @@
+/* Chromium's customizable native picker keeps form semantics and keyboard handling. */
+.single-line {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.onboarding {
+  padding: 16px 24px;
+  min-height: 0;
+}
+.onboarding .provider-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 460px;
+  max-width: 100%;
+  flex-shrink: 0;
+}
+.onboarding .login-brand {
+  margin: 0 0 6px;
+}
+.onboarding .login-brand .brand-mark.big {
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 10px;
+}
+.onboarding .login-brand h1 {
+  font-size: 1.5rem;
+  line-height: 1.3;
+  margin: 0 0 6px;
+}
+.onboarding .login-brand p {
+  white-space: nowrap;
+}
+.onboarding .provider-form label {
+  margin: 0;
+}
+.onboarding .provider-form > small {
+  margin: 0;
+  color: var(--muted);
+}
+.provider-form button {
+  white-space: nowrap;
+}
+.provider-form .input-action > button {
+  flex-shrink: 0;
+}
+.onboarding .provider-form .row {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+.onboarding .provider-form .skip {
+  align-self: center;
+  margin: 0;
+  padding: 3px 8px;
+}
+.provider-form .provider-notice {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 0.75rem;
+}
+@media (max-height: 700px) {
+  .onboarding .provider-form {
+    gap: 9px;
+  }
+  .onboarding .login-brand .brand-mark.big {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 7px;
+  }
+  .onboarding .provider-form label > input,
+  .onboarding .provider-form label > select,
+  .onboarding .provider-form label > .input-action {
+    margin-top: 5px;
+  }
+}
+.self-profile-form {
+  display: grid;
+  gap: 22px;
+  max-width: 560px;
+  margin-top: 32px;
+}
+.self-profile-form label {
+  display: grid;
+  gap: 10px;
+  font-size: 0.85rem;
+}
+.self-profile-form .avatar-picker {
+  margin: 0;
+}
+.self-contact {
+  margin-bottom: 12px;
+}
+.self-contact-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 400;
+  vertical-align: middle;
+}
+.self-profile .profile-rows p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+select,
+::picker(select) {
+  appearance: base-select;
+}
+select {
+  min-height: 40px;
+  align-items: center;
+  gap: 10px;
+  border-radius: 9px;
+  background: var(--input);
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+select:hover {
+  border-color: color-mix(in srgb, var(--muted) 50%, var(--line));
+}
+select:focus-visible,
+select:open {
+  border-color: var(--muted);
+  box-shadow: 0 0 0 3px var(--subtle);
+}
+select::picker-icon {
+  color: var(--muted);
+  width: 14px;
+  transition: rotate 0.16s;
+}
+select:open::picker-icon {
+  rotate: 180deg;
+}
+select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+::picker(select) {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  border-radius: 11px;
+  padding: 5px;
+  margin-top: 5px;
+  max-height: 300px;
+  overflow: auto;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.14s,
+    transform 0.14s,
+    display 0.14s allow-discrete,
+    overlay 0.14s allow-discrete;
+}
+select:open::picker(select) {
+  opacity: 1;
+  transform: translateY(0);
+}
+@starting-style {
+  select:open::picker(select) {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+select option {
+  background: transparent;
+  color: var(--text);
+  border-radius: 6px;
+  padding: 10px 12px;
+  min-height: 36px;
+  gap: 10px;
+  line-height: 1.5;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+select option:hover,
+select option:focus {
+  background: var(--hover);
+}
+select option:checked {
+  background: var(--subtle);
+  font-weight: 500;
+}
+select option:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+select option::checkmark {
+  order: 1;
+  margin-left: auto;
+  color: var(--text);
+  font-size: 0.8rem;
+}
+.model-input {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+}
+.model-logo {
+  object-fit: contain;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 4px;
+  background: white;
+}
+label > .model-input {
+  margin-top: 8px;
+}
+.model-input input {
+  padding-right: 34px;
+  border-radius: 9px;
+}
+.model-input > button {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  bottom: 4px;
+  padding: 0 7px;
+  background: transparent;
+  color: var(--muted);
+}
+.model-options {
+  position: fixed;
+  z-index: 1000;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  overflow: auto;
+}
+.model-options-note {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+}
+.model-options [role='option'] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 0.8rem;
+}
+.model-options [role='option'] > span {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.model-options [role='option'].highlighted,
+.model-options [aria-selected='true'] {
+  background: var(--hover);
+}
+.model-options > p {
+  color: var(--muted);
+  padding: 12px;
+  margin: 0;
+  font-size: 0.75rem;
+}
+button.brand-mark {
+  padding: 0;
+  border: 0;
+}
+button.brand-mark:hover {
+  opacity: 0.82;
+}
+button.brand-mark:focus-visible {
+  outline: 2px solid var(--muted);
+  outline-offset: 4px;
+}
+.avatar-picker .portrait-choice {
+  padding: 3px;
+  border-radius: 9px;
+}
+.portrait-choice .avatar {
+  border-radius: 7px;
+}
+.avatar-picker .row {
+  max-width: 440px;
+}
+.copyable-code {
+  padding: 0 !important;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.code-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--subtle);
+}
+.code-toolbar > span {
+  font:
+    11px/1.5 ui-monospace,
+    Consolas,
+    monospace;
+  color: var(--muted);
+}
+.copyable-code .code-toolbar .copy-button {
+  position: static;
+  margin: 0;
+}
+.copyable-code > pre {
+  margin: 0 !important;
+  padding: 14px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  overflow: auto;
+}
+.copyable-code pre code {
+  background: transparent !important;
+  font:
+    12px/1.8 ui-monospace,
+    'Cascadia Code',
+    Consolas,
+    monospace;
+  color: var(--text);
+  padding: 0;
+}
+.hljs-comment,
+.hljs-quote {
+  color: #8a929e;
+  font-style: italic;
+}
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-name {
+  color: #d7a4ef;
+}
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-attribute {
+  color: #a6d8ae;
+}
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-type {
+  color: #efba8d;
+}
+.hljs-title,
+.hljs-section,
+.hljs-selector-class,
+.hljs-function .hljs-title {
+  color: #91c6f2;
+}
+.hljs-variable,
+.hljs-template-variable,
+.hljs-attr,
+.hljs-params {
+  color: #e0c78d;
+}
+.hljs-built_in,
+.hljs-meta {
+  color: #85d5cd;
+}
+.hljs-deletion {
+  color: #f29eaa;
+}
+:root[data-theme='light'] .hljs-comment,
+:root[data-theme='light'] .hljs-quote {
+  color: #697786;
+}
+:root[data-theme='light'] .hljs-keyword,
+:root[data-theme='light'] .hljs-selector-tag,
+:root[data-theme='light'] .hljs-literal,
+:root[data-theme='light'] .hljs-name {
+  color: #8b37a2;
+}
+:root[data-theme='light'] .hljs-string,
+:root[data-theme='light'] .hljs-regexp,
+:root[data-theme='light'] .hljs-addition,
+:root[data-theme='light'] .hljs-attribute {
+  color: #25773b;
+}
+:root[data-theme='light'] .hljs-number,
+:root[data-theme='light'] .hljs-symbol,
+:root[data-theme='light'] .hljs-bullet,
+:root[data-theme='light'] .hljs-type {
+  color: #a34c14;
+}
+:root[data-theme='light'] .hljs-title,
+:root[data-theme='light'] .hljs-section,
+:root[data-theme='light'] .hljs-selector-class {
+  color: #155caa;
+}
+:root[data-theme='light'] .hljs-variable,
+:root[data-theme='light'] .hljs-template-variable,
+:root[data-theme='light'] .hljs-attr,
+:root[data-theme='light'] .hljs-params {
+  color: #895a0a;
+}
+:root[data-theme='light'] .hljs-built_in,
+:root[data-theme='light'] .hljs-meta {
+  color: #007b78;
+}
+:root[data-theme='light'] .hljs-deletion {
+  color: #b32945;
+}
+.hljs-emphasis {
+  font-style: italic;
+}
+.hljs-strong {
+  font-weight: bold;
+}
+@media (prefers-reduced-motion: reduce) {
+  select,
+  ::picker(select),
+  select::picker-icon {
+    transition: none;
+  }
+}
+
+/* Compact command output, shared by chat and the execution panel. */
+.chat-tool summary > svg,
+.task-event > summary > svg {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+}
+.members-panel > .panel-splitter.width {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  margin: 0;
+}
+.chat-tool summary,
+.task-event > summary {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  min-width: 0;
+}
+.chat-tool summary > span,
+.task-event > summary > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-tool summary > .copy-button,
+.task-event > summary > .copy-button {
+  flex: 0 0 auto;
+  margin: 0;
+}
+.chat-tool summary small,
+.task-event > summary > small,
+.task-event > summary > time {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.tool-output {
+  min-width: 0;
+}
+.chat-tool .tool-output pre,
+.task-event .tool-output pre {
+  white-space: pre;
+  overflow-x: auto;
+  max-height: none;
+  line-height: 1.6;
+  margin: 0;
+  padding: 10px 12px;
+}
+.tool-output-toggle {
+  display: block;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  text-align: left;
+  font-size: 12px;
+}
+.tool-output-toggle:hover {
+  color: var(--text);
+  background: var(--hover);
+}
+
+.publish-task-toggle {
+  display: inline-flex;
+  margin: 0 0 0 8px;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.publish-task-toggle input {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+.publish-task-toggle:has(input:checked) {
+  color: var(--text);
+}
+.composer-bottom > small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

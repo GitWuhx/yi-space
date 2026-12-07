@@ -1,0 +1,63 @@
+.schedule-form,
+.schedule-detail {
+  padding: 18px 22px;
+  overflow: auto;
+}
+.schedule-form,
+.schedule-form label {
+  display: grid;
+  gap: 6px;
+}
+.schedule-form {
+  gap: 14px;
+}
+.schedule-form label,
+.schedule-detail dt,
+.schedule-history small {
+  color: var(--muted);
+}
+.schedule-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.schedule-form footer,
+.schedule-history {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.schedule-form footer {
+  justify-content: end;
+}
+.schedule-detail dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px 22px;
+  margin: 0 0 28px;
+}
+.schedule-detail dd {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.schedule-history {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.schedule-history div {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+}
+.schedule-list-row, .schedule-chat-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.schedule-list-row .workbench-item { flex: 1; min-width: 0; }
+.schedule-chat-header { justify-content: space-between; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.schedule-chat-header div { display: grid; gap: 2px; min-width: 0; }
+.schedule-chat-header small { color: var(--muted); }
+.schedule-chat-header strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-chat-header button { flex: none; }

@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-test
+release
+.local
+test-results
+src/main/runtime/protocol
+promp
+package-lock.json
+docs/verification

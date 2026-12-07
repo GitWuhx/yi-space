@@ -1,0 +1,350 @@
+.modal-backdrop:has(.update-modal) {
+  z-index: 60;
+}
+.modal.update-modal {
+  width: 560px;
+  animation: update-appear 0.18s ease-out;
+}
+.update-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 0;
+}
+.update-source {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.update-source legend {
+  padding: 0;
+  margin-bottom: 9px;
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+.update-source-options {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: var(--input);
+  border-radius: 9px;
+}
+.update-source-options label {
+  flex: 1;
+  margin: 0;
+  padding: 9px 10px;
+  border-radius: 6px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.update-source-options label.selected {
+  color: var(--text);
+  background: var(--panel);
+  box-shadow: 0 1px 4px #0002;
+}
+.update-source-options label:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.update-source-options input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.update-source:disabled label {
+  cursor: wait;
+  opacity: 0.6;
+}
+button.update-repository {
+  padding: 0;
+  border: 0;
+  margin-top: 9px;
+  color: var(--muted);
+  font-size: 0.7rem;
+  background: transparent;
+}
+.update-history {
+  margin-right: auto;
+}
+.contact-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  padding-top: 12px;
+}
+.contact-panel h3,
+.contact-panel p {
+  margin: 0;
+}
+.contact-panel p {
+  font-size: 0.85rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.contact-panel small {
+  font-size: 0.74rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.contact-symbol {
+  padding: 16px;
+  background: var(--input);
+  border-radius: 16px;
+}
+.feedback-address {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.feedback-address > button:first-child {
+  background: var(--input);
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.74rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.feedback-actions {
+  flex-wrap: wrap;
+}
+.contact-flow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+}
+.contact-flow span {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.settings-content .about-brand.update-brand {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  column-gap: 13px;
+  text-align: left;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.settings-content .about-brand .brand-mark {
+  grid-row: span 2;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+}
+.settings-content .about-brand h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.settings-content .about-brand p {
+  margin: 5px 0 0;
+  font-size: 0.72rem;
+}
+.update-modal .update-panel {
+  padding: 24px;
+  overflow-y: auto;
+}
+.update-heading {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.update-heading h3 {
+  margin: 0 0 7px;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+.update-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.update-heading strong {
+  color: var(--text);
+  font-weight: 500;
+}
+.update-heading p > span {
+  padding: 0 5px;
+}
+.update-symbol {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: var(--subtle);
+}
+.update-symbol.ready {
+  color: var(--success);
+}
+.release-notes {
+  min-height: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.release-notes > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--line);
+}
+.release-notes time {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.release-notes-body {
+  padding: 14px 18px;
+  max-height: min(280px, 35vh);
+  overflow: auto;
+  line-height: 1.8;
+  font-size: 0.83rem;
+  overflow-wrap: anywhere;
+}
+.release-notes-body > :first-child {
+  margin-top: 0;
+}
+.release-notes-body > :last-child {
+  margin-bottom: 0;
+}
+.release-notes-body h1,
+.release-notes-body h2,
+.release-notes-body h3,
+.release-notes-body h4 {
+  font-size: 0.9rem;
+  margin: 14px 0 6px;
+  font-weight: 600;
+}
+.release-notes-body p {
+  margin: 6px 0;
+}
+.release-notes-body ul,
+.release-notes-body ol {
+  padding-left: 22px;
+  margin: 6px 0;
+}
+.release-notes-body a {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.release-notes-body pre {
+  padding: 10px;
+  background: var(--input);
+  border-radius: 6px;
+  overflow: auto;
+}
+.release-notes-body code {
+  font-size: 0.9em;
+}
+.release-notes-body table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.release-notes-body td,
+.release-notes-body th {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  text-align: left;
+}
+.update-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.update-progress-label,
+.update-transfer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.update-transfer {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.update-progress progress {
+  display: block;
+  width: 100%;
+  height: 7px;
+  border: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  appearance: none;
+}
+.update-progress progress::-webkit-progress-bar {
+  background: var(--line);
+  border-radius: 8px;
+}
+.update-progress progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 8px;
+  transition: width 0.2s ease;
+}
+.update-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.update-actions button {
+  white-space: nowrap;
+}
+.update-download-size {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+.update-footnote {
+  margin: -6px 0 0;
+  text-align: right;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.update-error {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--danger);
+}
+.update-spinner {
+  animation: update-spin 1s linear infinite;
+}
+@keyframes update-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes update-appear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .update-modal,
+  .update-spinner {
+    animation: none;
+  }
+  .update-progress progress::-webkit-progress-value {
+    transition: none;
+  }
+}

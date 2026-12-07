@@ -1,0 +1,137 @@
+{
+  "name": "yispace",
+  "version": "0.5.10",
+  "private": true,
+  "description": "YiSpace 意空间 · 本地 AI 联系人与任务协作",
+  "author": "YiSpace",
+  "license": "MIT",
+  "main": "dist/main/index.js",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build && node scripts/build-main.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:runtime": "tsx scripts/runtime-smoke.ts",
+    "test:contract": "tsx scripts/runtime-contract.ts",
+    "test:stream": "tsx scripts/runtime-stream-contract.ts",
+    "test:upgrade": "npm run build && node scripts/build-test.mjs && node scripts/upgrade-test.mjs",
+    "test:e2e": "npm run build && playwright test",
+    "start": "electron .",
+    "package": "npm run build && electron-builder --win nsis --x64 --publish never && node scripts/collect-release.mjs",
+    "package:dir": "npm run build && electron-builder --win dir --x64"
+  },
+  "dependencies": {
+    "@agentclientprotocol/sdk": "2.12.1",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "acorn": "8.19.0",
+    "electron-updater": "6.6.2",
+    "fast-xml-parser": "5.12.0",
+    "fflate": "0.8.3",
+    "highlight.js": "11.11.1",
+    "imapflow": "2.12.2",
+    "lucide-react": "0.468.0",
+    "mailparser": "3.15.2",
+    "node-pty": "1.1.0",
+    "nodemailer": "10.6.3",
+    "pdf-parse": "2.4.5",
+    "qrcode-generator": "1.4.4",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "@openai/codex": "0.172.0",
+    "@openai/codex-sdk": "0.172.0",
+    "@playwright/test": "1.56.1",
+    "@types/node": "24.10.0",
+    "@types/react": "19.2.2",
+    "@types/react-dom": "19.2.2",
+    "@vitejs/plugin-react": "5.1.0",
+    "electron": "45.3.1",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.25.12",
+    "prettier": "3.6.2",
+    "selfsigned": "3.0.1",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3",
+    "vite": "7.2.2",
+    "vitest": "4.0.8"
+  },
+  "build": {
+    "appId": "cn.yispace.desktop",
+    "productName": "YiSpace",
+    "protocols": [
+      {
+        "name": "YiSpace 登录授权",
+        "schemes": [
+          "yispace"
+        ]
+      }
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/node-pty/**/*"
+    ],
+    "npmRebuild": false,
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ccnetcore",
+        "repo": "yi-space",
+        "releaseType": "release"
+      }
+    ],
+    "directories": {
+      "output": ".local/package/${version}",
+      "buildResources": "assets"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json",
+      "assets/licenses/**/*",
+      "assets/plugins/**/*",
+      "THIRD_PARTY_NOTICES.md",
+      "LICENSE"
+    ],
+    "extraResources": [
+      {
+        "from": "node_modules/@openai/codex-win32-x64/vendor",
+        "to": "codex",
+        "filter": [
+          "**/*",
+          "!**/voice/**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "allowElevation": false,
+      "createDesktopShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "guid": "dd2234a6-8883-55c5-9f75-c2d574f79311",
+      "shortcutName": "YiSpace",
+      "uninstallDisplayName": "YiSpace 意空间 ${version}",
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico"
+    },
+    "artifactName": "YiSpace-${version}-${arch}-setup.${ext}"
+  }
+}

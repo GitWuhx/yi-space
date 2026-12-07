@@ -1,0 +1,576 @@
+.modal.task-modal {
+  height: min(800px, 100%);
+}
+.task-detail {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+  font-size: 0.85rem;
+}
+.task-heading {
+  padding: 18px 24px 16px;
+  flex: none;
+}
+.task-heading-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 9px;
+}
+.task-heading-title h3 {
+  margin: 0;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.task-goal {
+  line-height: 1.65;
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+.task-goal summary {
+  display: block;
+  cursor: pointer;
+}
+.task-goal summary span {
+  display: inline-block;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-left: 10px;
+}
+.task-goal details[open] > summary {
+  font-size: 0;
+}
+.task-goal details[open] > summary span {
+  font-size: 0;
+  margin: 0;
+}
+.task-goal details[open] > summary span::after {
+  content: '收起完整目标';
+  font-size: 0.75rem;
+}
+.task-goal details p {
+  max-height: 100px;
+  overflow: auto;
+  margin: 8px 0 0;
+  white-space: pre-wrap;
+}
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.74rem;
+  min-width: 0;
+}
+.task-meta > span:not(.avatar) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-meta time {
+  margin-left: auto;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.task-back {
+  background: transparent;
+  padding: 0 0 12px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.task-attention {
+  margin: 0 24px 14px;
+  padding: 11px 13px;
+  flex: none;
+  justify-content: start;
+  border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+  background: color-mix(in srgb, var(--warning) 7%, transparent);
+  color: var(--warning);
+  text-align: left;
+  font-size: 0.8rem;
+}
+.task-attention > span:nth-last-child(2) {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.task-attention b {
+  margin-left: 8px;
+  font-weight: 500;
+}
+.task-tabs {
+  display: flex;
+  gap: 22px;
+  padding: 0 24px;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+.task-tabs button {
+  padding: 12px 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 0.81rem;
+}
+.task-tabs button[aria-selected='true'] {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+.task-tabs button span {
+  background: var(--subtle);
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-size: 0.68rem;
+}
+.task-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 24px;
+  scrollbar-gutter: stable;
+}
+.task-overview-stats {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.task-overview-stats > span,
+.task-overview-stats button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.task-overview-stats button {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+.task-overview-stats button:hover {
+  color: var(--text);
+}
+.task-section {
+  margin-bottom: 24px;
+}
+.task-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.task-section-heading h4 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.task-prose {
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  font-size: 0.83rem;
+}
+.task-prose > :last-child {
+  margin-bottom: 0;
+}
+.task-prose p {
+  white-space: pre-wrap;
+  margin-bottom: 10px;
+}
+.task-prose h1,
+.task-prose h2,
+.task-prose h3 {
+  font-size: 0.92rem;
+  margin: 16px 0 8px;
+}
+.task-prose > :first-child {
+  margin-top: 0;
+}
+.task-prose pre {
+  overflow: auto;
+  max-height: 350px;
+  padding: 12px;
+  background: var(--subtle);
+  border-radius: 6px;
+  white-space: pre-wrap;
+}
+.task-prose table {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  border-collapse: collapse;
+}
+.task-prose th,
+.task-prose td {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+}
+.task-prose blockquote {
+  margin: 12px 0;
+  border-left: 2px solid var(--line);
+  padding-left: 14px;
+  color: var(--muted);
+}
+.task-placeholder,
+.task-empty {
+  color: var(--muted);
+  line-height: 1.7;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.task-placeholder {
+  padding: 18px;
+  background: var(--subtle);
+  border-radius: 8px;
+}
+.task-empty {
+  flex-direction: column;
+  justify-content: center;
+  padding: 55px 20px;
+  text-align: center;
+}
+.task-empty p {
+  margin: 0;
+}
+.task-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 13px;
+  background: var(--subtle);
+  border-radius: 8px;
+  line-height: 1.7;
+}
+.task-notice svg {
+  margin-top: 3px;
+  flex: none;
+  color: var(--warning);
+}
+.task-unresolved {
+  border-left: 2px solid var(--warning);
+  padding-left: 14px;
+}
+.task-files {
+  display: grid;
+  gap: 8px;
+}
+.task-files .attachment-view {
+  margin: 0;
+}
+.task-plan {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.task-plan li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 0;
+  line-height: 1.6;
+  border-bottom: 1px solid var(--line);
+}
+.task-plan li:last-child {
+  border: 0;
+}
+.task-plan svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--muted);
+}
+.task-plan .completed svg {
+  color: var(--success);
+}
+.task-plan small {
+  margin-left: auto;
+  flex: none;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.task-changes {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  color: var(--muted);
+  font-size: 0.77rem;
+}
+.task-changes > div {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.task-changes p {
+  color: var(--text);
+  white-space: pre-wrap;
+  margin: 6px 0 0;
+  line-height: 1.6;
+}
+.task-help {
+  color: var(--muted);
+  font-size: 0.77rem;
+  line-height: 1.7;
+}
+.task-members {
+  display: grid;
+  gap: 10px;
+}
+.task-member {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.task-member-body {
+  flex: 1;
+  min-width: 0;
+}
+.task-member-body > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.task-member-body strong {
+  font-weight: 500;
+}
+.task-member p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+  margin: 10px 0 6px;
+}
+.task-member small {
+  color: var(--muted);
+  font-size: 0.71rem;
+}
+.task-member > button {
+  flex: none;
+  font-size: 0.73rem;
+  padding: 7px 9px;
+}
+.task-member-warning {
+  color: var(--warning);
+}
+.task-run-picker {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.task-run-picker label {
+  flex: none;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.task-run-picker select {
+  min-width: 0;
+  flex: 1;
+  font-size: 0.78rem;
+  padding: 9px;
+}
+.task-run-info {
+  margin-bottom: 20px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.task-run-info summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.task-run-info summary > span:last-child {
+  margin-left: auto;
+}
+.task-run-info dl {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 10px;
+  padding: 14px;
+  background: var(--subtle);
+  border-radius: 8px;
+}
+.task-run-info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.task-events {
+  display: grid;
+  gap: 10px;
+}
+.task-event {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+.task-event summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.8rem;
+  list-style: none;
+}
+.task-event summary > span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.task-event summary > svg {
+  flex: none;
+  color: var(--muted);
+}
+.task-event summary small {
+  margin-left: auto;
+  flex: none;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.task-event time {
+  color: var(--muted);
+  font-size: 0.69rem;
+  white-space: nowrap;
+  flex: none;
+}
+.task-event[open] .task-disclosure {
+  transform: rotate(90deg);
+}
+.task-event[open] > summary {
+  margin-bottom: 12px;
+}
+.task-event pre {
+  margin-bottom: 0;
+  background: var(--subtle);
+}
+.task-event-caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  color: var(--muted);
+}
+.task-event-caption strong {
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+.task-event-caption time {
+  margin-left: auto;
+}
+.task-output {
+  background: var(--subtle);
+  border-color: transparent;
+}
+.task-request + .task-request {
+  margin-top: 24px;
+}
+.task-request-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.task-request-heading span:last-child {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.task-request .interaction {
+  margin: 12px 0 0;
+}
+.task-footer {
+  flex: none;
+  padding: 14px 24px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--side);
+}
+.task-footer > span {
+  font-size: 0.73rem;
+  color: var(--muted);
+}
+.task-footer > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.task-footer button,
+.task-resume button {
+  font-size: 0.78rem;
+  padding: 8px 12px;
+}
+.task-resume {
+  padding: 16px 24px;
+  border-top: 1px solid var(--line);
+  max-height: 48%;
+  overflow: auto;
+  flex: none;
+}
+.task-resume label {
+  font-size: 0.81rem;
+  margin: 0 0 5px;
+}
+.task-resume p {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin: 0 0 8px;
+}
+.task-resume textarea {
+  font-size: 0.82rem;
+  max-height: 140px;
+  min-height: 60px;
+}
+.task-resume > div {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.task-resume .copy-button {
+  margin-right: auto;
+}
+@media (max-width: 760px) {
+  .task-heading,
+  .task-scroll {
+    padding: 14px 16px;
+  }
+  .task-tabs {
+    gap: 14px;
+    padding: 0 16px;
+  }
+  .task-attention {
+    margin: 0 16px 12px;
+  }
+  .task-meta time {
+    display: none;
+  }
+  .task-member {
+    flex-wrap: wrap;
+  }
+  .task-member > button {
+    margin-left: auto;
+  }
+  .task-footer {
+    padding: 12px 16px;
+    flex-wrap: wrap;
+  }
+  .task-footer > div {
+    margin-left: auto;
+  }
+  .task-event summary time {
+    display: none;
+  }
+  .task-resume {
+    padding: 12px 16px;
+  }
+}

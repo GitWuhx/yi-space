@@ -1,0 +1,744 @@
+.connections-list {
+  width: 248px;
+}
+.connection-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--input);
+  color: var(--muted);
+}
+.connection-search input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  outline: none;
+  font-size: 0.82rem;
+}
+.connection-list-item {
+  align-items: center;
+}
+.connection-list-item > .weixin-mark {
+  flex: 0 0 36px;
+  display: inline-flex;
+  flex-direction: row;
+  gap: 0;
+}
+.weixin-mark {
+  position: relative;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 54px;
+  height: 54px;
+  flex: none;
+  color: #fff;
+  background: #1baf62;
+  border-radius: 16px;
+}
+.weixin-mark.small {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+.weixin-mark.feishu-mark {
+  color: white;
+  background: #3370ff;
+}
+.feishu-check {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.feishu-check small {
+  flex: 1;
+  color: var(--muted);
+}
+.feishu-check > span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.feishu-check > .installed { color: var(--accent); }
+.connection-add-body > .connection-tool-card + .connection-tool-card { margin-top: 12px; }
+.weixin-mark > span {
+  position: absolute;
+  top: 11px;
+  font-size: 18px;
+  letter-spacing: 3px;
+  padding-left: 3px;
+}
+.weixin-mark.small > span {
+  top: 5px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  padding-left: 1px;
+}
+.connection-list-empty {
+  color: var(--muted);
+  text-align: center;
+  font-size: 0.8rem;
+  line-height: 1.8;
+  padding: 28px 6px;
+}
+.connection-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: none;
+  background: var(--muted);
+}
+.connection-dot.connected {
+  background: var(--success);
+}
+.connection-dot.connecting {
+  background: var(--warning);
+  animation: connection-pulse 1.4s ease-in-out infinite;
+}
+.connection-dot.error,
+.connection-dot.expired {
+  background: var(--danger);
+}
+.connection-content {
+  overflow: auto;
+  padding: 30px;
+  flex: 1;
+}
+.connection-welcome {
+  max-width: 660px;
+  margin: 4vh auto;
+  padding: 20px 0;
+}
+.connection-hero-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 26px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.connection-eyebrow {
+  color: var(--muted);
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+}
+.connection-welcome h1 {
+  margin: 10px 0 14px;
+  font-size: clamp(1.7rem, 2.7vw, 2.4rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.connection-welcome > p {
+  color: var(--muted);
+  line-height: 1.9;
+  font-size: 0.9rem;
+}
+.connection-tool-grid {
+  display: grid;
+  gap: 10px;
+  margin: 30px 0;
+}
+.connection-tool-card {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 20px;
+  gap: 16px;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.connection-tool-card > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.connection-tool-card strong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+}
+.connection-tool-card em {
+  font-style: normal;
+  font-size: 0.65rem;
+  font-weight: 400;
+  background: var(--subtle);
+  color: var(--muted);
+  padding: 3px 6px;
+  border-radius: 4px;
+}
+.connection-tool-card small {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+.connection-steps {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.connection-steps > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.connection-steps b {
+  font-size: 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  font-weight: 500;
+}
+.connection-steps .current {
+  color: var(--text);
+}
+.connection-steps .current b {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.connection-footnote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 0.72rem !important;
+  line-height: 1.8;
+  margin-top: 22px;
+}
+.connection-welcome .connection-footnote {
+  justify-content: flex-start;
+}
+.connection-summary {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 26px;
+}
+.connection-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.connection-summary h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.connection-summary p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.connection-state {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 0.7rem;
+  color: var(--muted);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 30px;
+}
+.connection-state.connected {
+  color: var(--success);
+}
+.connection-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1.15fr) minmax(240px, 1fr);
+  gap: 18px;
+}
+.connection-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 0;
+}
+.connection-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 18px;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.connection-card label,
+.connection-add-body label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.77rem;
+  margin: 16px 0;
+}
+.connection-card input,
+.connection-card select,
+.connection-add-body input {
+  width: 100%;
+  min-width: 0;
+}
+.connection-card > small {
+  font-size: 0.7rem;
+  line-height: 1.7;
+  display: block;
+}
+.connection-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.connection-conversation {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  text-align: left;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  gap: 10px;
+}
+.connection-conversation > span:nth-child(2) {
+  min-width: 0;
+  flex: 1;
+}
+.connection-conversation strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.83rem;
+}
+.connection-conversation small {
+  display: block;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+.connection-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  font-size: 0.73rem;
+  margin: 20px 0 0;
+}
+.connection-card dt {
+  color: var(--muted);
+}
+.connection-card dd {
+  margin: 0;
+  text-align: right;
+}
+.connection-login-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.connection-login-card h3 {
+  align-self: flex-start;
+}
+.feishu-scan-progress {
+  width: 100%;
+  max-width: 320px;
+  margin: 0 0 12px;
+  text-align: start;
+}
+.feishu-scan-progress > strong {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.feishu-scan-progress ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.feishu-scan-progress li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-top: 2px solid var(--line);
+  padding-top: 8px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.feishu-scan-progress li b {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--subtle);
+  font-variant-numeric: tabular-nums;
+}
+.feishu-scan-progress .current { border-color: var(--accent); color: var(--text); }
+.feishu-scan-progress .current b { background: var(--accent); color: var(--on-accent); }
+.feishu-scan-progress .done { border-color: var(--success); }
+.feishu-scan-progress .done b { color: var(--success); }
+.feishu-scan-progress .failed { border-color: var(--danger); }
+.feishu-scan-hint {
+  font-size: 0.8rem;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.connection-login-card > .feishu-login-message {
+  max-width: 100%;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.connection-qr {
+  width: 206px;
+  height: 206px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 8px;
+  position: relative;
+  margin: 6px 0 20px;
+}
+.connection-qr img {
+  width: 100%;
+  height: 100%;
+}
+.qr-scanned {
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  background: #ffffffed;
+  color: #127246;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.connection-status-illustration {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--subtle);
+  color: var(--muted);
+  margin: 40px 0 28px;
+}
+.connection-status-illustration.connected {
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  color: var(--success);
+}
+.connection-login-card > strong {
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.8;
+  max-width: 280px;
+}
+.connection-login-card > button {
+  margin-top: 20px;
+}
+.connection-login-card .connection-footnote {
+  display: block;
+  width: 100%;
+  text-wrap: balance;
+  margin-top: auto;
+  padding-top: 24px;
+}
+.connection-verify {
+  width: 100%;
+  max-width: 240px;
+}
+.connection-error {
+  color: var(--danger);
+  font-size: 0.77rem;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.connection-info {
+  margin: 20px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.75rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.connection-info svg {
+  flex: none;
+  margin-top: 3px;
+}
+.connection-activity {
+  margin-top: 20px;
+}
+.connection-activity h3 {
+  justify-content: space-between;
+}
+.connection-activity h3 span {
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.connection-activity-empty {
+  color: var(--muted);
+  padding: 25px 10px;
+  text-align: center;
+  font-size: 0.77rem;
+}
+.connection-activity details {
+  border-top: 1px solid var(--line);
+}
+.connection-activity summary {
+  display: flex;
+  align-items: center;
+  padding: 14px 2px;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.76rem;
+}
+.activity-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.activity-preview strong {
+  font-weight: 500;
+}
+.activity-preview > span {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.connection-activity summary > small {
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+.connection-activity em {
+  font-size: 0.66rem;
+  font-style: normal;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.connection-activity em.sent {
+  color: var(--success);
+}
+.connection-activity em.failed,
+.connection-activity em.unknown {
+  color: var(--danger);
+}
+.activity-body {
+  background: var(--subtle);
+  border-radius: 7px;
+  margin-bottom: 12px;
+  padding: 12px;
+}
+.activity-body p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.77rem;
+  line-height: 1.7;
+}
+.connection-add-modal {
+  width: 560px;
+}
+.connection-remove-modal {
+  width: 460px;
+}
+.connection-remove-body {
+  padding: 24px;
+}
+.connection-remove-body > p {
+  margin: 0 0 28px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.connection-remove-body .row {
+  gap: 10px;
+}
+.connection-remove-body button {
+  min-width: 90px;
+}
+.connection-commands > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0;
+  font-size: 0.8rem;
+}
+.connection-commands > div code {
+  min-width: 112px;
+}
+.connection-commands code {
+  padding: 4px 7px;
+  background: var(--subtle);
+  border-radius: 5px;
+  font-size: 0.8rem;
+}
+.connection-commands > p {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.9;
+  margin: 16px 0 0;
+}
+.connection-add-body {
+  padding: 24px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+.connection-add-body h3 {
+  font-size: 1rem;
+  margin: 28px 0 9px;
+}
+.connection-add-body > p.muted {
+  font-size: 0.8rem;
+  margin-bottom: 22px;
+}
+.connection-add-body .connection-search {
+  margin: 0;
+}
+.connection-picker {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 6px;
+  max-height: 260px;
+  overflow: auto;
+}
+.connection-picker h4,
+.connection-picker h5 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px;
+  color: var(--muted);
+}
+.connection-picker section button { padding-left: 24px; }
+.connection-picker button {
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  text-align: left;
+  gap: 10px;
+}
+.connection-picker button.selected {
+  background: var(--subtle);
+}
+.connection-picker button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.connection-picker strong {
+  display: block;
+  font-size: 0.8rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.connection-picker small {
+  display: block;
+  color: var(--muted);
+  margin-top: 4px;
+  font-size: 0.69rem;
+}
+.connection-picker > p {
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 16px;
+}
+.connection-form-actions {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 22px;
+}
+.logs-panel h3 {
+  margin: 0 0 10px;
+}
+.logs-panel > p {
+  font-size: 0.8rem;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.logs-path {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 14px;
+  margin: 20px 0 14px;
+  font-size: 0.78rem;
+  overflow-wrap: anywhere;
+  background: var(--subtle);
+}
+.logs-path small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 7px;
+}
+.logs-files {
+  margin-top: 24px;
+}
+.logs-files > div {
+  display: flex;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+  font-size: 0.78rem;
+}
+.logs-files > div span {
+  flex: 1;
+}
+.logs-files > div small {
+  color: var(--muted);
+}
+@keyframes connection-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (max-width: 1100px) {
+  .connections-list {
+    width: 210px;
+  }
+  .connection-content {
+    padding: 22px;
+  }
+  .connection-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .connection-status-illustration {
+    margin: 15px 0;
+  }
+  .connection-login-card .connection-footnote {
+    margin-top: 5px;
+  }
+  .connection-activity summary > small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .connection-dot.connecting {
+    animation: none;
+  }
+}
